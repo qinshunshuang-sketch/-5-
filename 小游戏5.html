@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福气三重奏 · 全场节奏局 | Lucky Trio</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    color: #fff7e0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,214,102,.22), transparent 42%),
+      radial-gradient(circle at 12% 85%, rgba(255,170,60,.16), transparent 32%),
+      radial-gradient(circle at 88% 78%, rgba(255,120,90,.16), transparent 34%),
+      linear-gradient(160deg, #6e0d12 0%, #9e171c 48%, #6a0b10 100%);
+    user-select: none;
+  }
+
+  #app {
+    width: 100%; height: 100%;
+    padding: 12px 20px 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex: 0 0 auto;
+  }
+  .titles h1 {
+    margin: 0;
+    font-size: clamp(24px, 3.2vw, 44px);
+    letter-spacing: 1.5px;
+    color: #ffe9a8;
+    text-shadow: 0 2px 0 #7d0c10, 0 0 18px rgba(255,208,96,.35);
+  }
+  .titles p {
+    margin: 4px 0 0;
+    font-size: clamp(14px, 1.5vw, 21px);
+    color: #ffcf8a;
+    letter-spacing: .5px;
+    font-weight: 600;
+  }
+
+  .lantern-panel {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(60,5,8,.42);
+    border: 1px solid rgba(255,214,102,.36);
+    border-radius: 16px;
+    padding: 7px 14px;
+  }
+  .lantern-panel .label {
+    font-size: clamp(13px, 1.25vw, 17px);
+    color: #ffd98a;
+    text-align: right; line-height: 1.35;
+    font-weight: 700;
+  }
+  .lanterns { display: flex; gap: 9px; }
+  .lantern {
+    width: clamp(34px, 4vw, 54px);
+    height: clamp(44px, 5.1vw, 66px);
+    position: relative;
+    cursor: pointer;
+    border: none; background: transparent; padding: 0;
+    transition: transform .18s ease, filter .25s ease;
+    filter: grayscale(1) brightness(.55);
+  }
+  .lantern:hover { transform: translateY(-2px) scale(1.04); }
+  .lantern.lit {
+    filter: grayscale(0) brightness(1.18) drop-shadow(0 0 12px rgba(255,196,70,.95));
+  }
+  .lantern .body {
+    position: absolute; left: 8%; right: 8%; top: 14%; bottom: 14%;
+    border-radius: 46% / 40%;
+    background: radial-gradient(circle at 38% 30%, #ffd27a, #e53935 55%, #9c1015);
+    border: 2px solid #ffd76a;
+    box-shadow: inset 0 0 10px rgba(255,236,170,.55);
+  }
+  .lantern.lit .body {
+    background: radial-gradient(circle at 38% 30%, #fff1b8, #ff8f1f 42%, #d9261c 78%);
+  }
+  .lantern .cap, .lantern .cap-bottom {
+    position: absolute; left: 26%; right: 26%; height: 7%;
+    background: #ffd76a; border-radius: 3px;
+  }
+  .lantern .cap { top: 8%; }
+  .lantern .cap-bottom { bottom: 8%; }
+  .lantern .tassel {
+    position: absolute; left: 48%; bottom: 0; width: 4%; height: 12%;
+    background: #ffd76a; border-radius: 2px;
+  }
+  .lantern .char {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: clamp(14px, 1.6vw, 22px); color: #fff3c4;
+    text-shadow: 0 0 6px rgba(140,0,0,.7);
+  }
+
+  .round-bar {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    background: rgba(42,3,5,.44);
+    border: 1px solid rgba(255,214,102,.28);
+    border-radius: 12px;
+    padding: 8px 16px;
+  }
+  .round-name {
+    font-size: clamp(17px, 1.75vw, 25px);
+    font-weight: 800;
+    color: #ffe08e;
+    letter-spacing: .8px;
+    white-space: nowrap;
+  }
+  .round-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .attempt-info {
+    color: #ffb37d; font-weight: 700; white-space: nowrap;
+    font-size: clamp(13px, 1.25vw, 18px);
+  }
+  .attempt-info.warn { color: #ff6b6b; }
+  .attempt-info.teaching-tag { color: #9fe8ff; }
+
+  .step-dots {
+    display: flex; gap: 4px; align-items: center; flex-wrap: nowrap;
+    justify-content: flex-end; max-width: 52vw;
+  }
+  .dot {
+    width: clamp(5px, .55vw, 8px); height: clamp(5px, .55vw, 8px);
+    border-radius: 50%;
+    background: rgba(255,235,190,.2);
+    border: 1px solid rgba(255,225,150,.45);
+    transition: .15s;
+    flex: 0 0 auto;
+  }
+  .dot.done { background: rgba(255,208,96,.48); }
+  .dot.current { background: #fff0a8; box-shadow: 0 0 10px #ffd15c; transform: scale(1.45); }
+
+  main {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .stage {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(10px, 1.6vh, 18px);
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, rgba(255,222,130,.14), transparent 55%);
+    border-radius: 20px;
+  }
+
+  .main-command {
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(18px, 3.2vw, 52px);
+    padding: clamp(14px, 2vh, 28px) clamp(22px, 4vw, 64px);
+    min-width: min(82vw, 1120px);
+    min-height: clamp(200px, 36vh, 360px);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255,238,180,.14), rgba(120,10,12,.4));
+    border: 2px solid rgba(255,215,112,.44);
+    box-shadow: 0 12px 50px rgba(0,0,0,.32), inset 0 0 38px rgba(255,205,90,.08);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    position: relative;
+  }
+  .main-command.all-active {
+    border-color: #ffe084;
+    box-shadow: 0 0 46px rgba(255,208,95,.48), inset 0 0 50px rgba(255,220,120,.2);
+  }
+
+  .main-icon-wrap {
+    width: clamp(130px, 22vh, 240px);
+    height: clamp(130px, 22vh, 240px);
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .main-icon-wrap svg { width: 100%; height: 100%; display: block; }
+  .main-icon-wrap.combo-wrap {
+    width: clamp(210px, 34vh, 360px);
+    gap: 6px;
+  }
+  .combo-wrap .combo-icon {
+    width: 46%;
+    height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .combo-wrap .combo-icon svg { width: 100%; height: 100%; display: block; }
+  .combo-wrap .combo-plus {
+    font-size: clamp(26px, 4vh, 48px);
+    font-weight: 900;
+    color: #ffe9a8;
+    text-shadow: 0 0 14px rgba(255,214,102,.8);
+  }
+
+  .main-text {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    min-width: 0;
+  }
+  .main-zone {
+    font-size: clamp(22px, 2.5vw, 40px);
+    font-weight: 800;
+    color: #ffe7a0;
+    letter-spacing: 1.5px;
+    line-height: 1.15;
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .main-zone .zone-en {
+    font-size: .84em;
+    color: #ffefc4;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .main-action {
+    font-size: clamp(36px, 5.2vw, 84px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: 2.5px;
+    text-shadow: 0 3px 0 rgba(100,0,0,.55), 0 0 20px rgba(255,200,90,.35);
+  }
+  .main-action-en {
+    font-size: clamp(26px, 3vw, 46px);
+    font-weight: 800;
+    color: #fff4d2;
+    letter-spacing: 1.2px;
+  }
+
+  .idle-box { text-align: center; padding: 0 16px; }
+  .idle-icons {
+    display: flex; justify-content: center; gap: clamp(18px, 3.5vw, 56px);
+    margin-bottom: 14px;
+  }
+  .idle-item {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    min-width: clamp(120px, 14vw, 210px);
+  }
+  .idle-icons .mini {
+    width: clamp(74px, 8.8vw, 124px);
+    height: clamp(74px, 8.8vw, 124px);
+  }
+  .idle-icons .mini svg { width: 100%; height: 100%; display: block; }
+  .idle-item .mini-label {
+    font-size: clamp(15px, 1.45vw, 22px);
+    font-weight: 800;
+    color: #ffe7a8;
+    line-height: 1.25;
+  }
+  .idle-item .mini-sub {
+    font-size: clamp(13px, 1.2vw, 18px);
+    color: #ffd291;
+    opacity: .96;
+    font-weight: 700;
+  }
+  .idle-box .big {
+    font-size: clamp(32px, 4.2vw, 62px);
+    font-weight: 900;
+    color: #ffe6a0;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 0 #7a0b10, 0 0 26px rgba(255,208,95,.3);
+    line-height: 1.15;
+  }
+  .idle-box .big-en {
+    font-size: clamp(22px, 2.5vw, 38px);
+    font-weight: 800;
+    color: #fff2c6;
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .zone-row {
+    flex: 0 0 auto;
+    display: flex; gap: clamp(10px, 1.5vw, 20px);
+    justify-content: center;
+    width: 100%;
+  }
+  .zone-card {
+    flex: 1 1 0;
+    max-width: 310px;
+    display: flex; align-items: center; gap: 12px;
+    padding: clamp(8px, 1.1vh, 13px) clamp(12px, 1.4vw, 18px);
+    border-radius: 18px;
+    background: rgba(50,5,8,.48);
+    border: 2px solid rgba(255,220,140,.22);
+    opacity: .58;
+    transform: scale(.97);
+    transition: opacity .15s, transform .15s, border-color .15s, box-shadow .15s, background .15s;
+  }
+  .zone-card .z-icon {
+    width: clamp(42px, 5vw, 70px); height: clamp(42px, 5vw, 70px);
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .zone-card .z-icon svg { width: 100%; height: 100%; display: block; }
+  .zone-card .z-name {
+    font-size: clamp(14px, 1.45vw, 21px);
+    font-weight: 900;
+    color: #ffe6a0;
+    line-height: 1.2;
+  }
+  .zone-card .z-action-en {
+    font-size: clamp(12px, 1.1vw, 16px);
+    color: #ffd18e;
+    margin-top: 2px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .zone-card.active {
+    opacity: 1;
+    transform: scale(1.04);
+    border-color: var(--zone-color, #ffd166);
+    background: rgba(122,20,20,.78);
+    box-shadow: 0 0 26px var(--zone-glow, rgba(255,209,102,.55));
+  }
+
+  body.teaching-mode .zone-card {
+    cursor: pointer;
+    opacity: .94;
+    border-style: dashed;
+    border-color: rgba(255,224,150,.65);
+  }
+  body.teaching-mode .zone-card:hover {
+    transform: scale(1.04);
+    background: rgba(122,20,20,.78);
+    border-style: solid;
+    border-color: var(--zone-color);
+    box-shadow: 0 0 22px var(--zone-glow);
+  }
+
+  .status-hint {
+    flex: 0 0 auto;
+    min-height: 24px;
+    text-align: center;
+    font-size: clamp(14px, 1.35vw, 20px);
+    color: #ffd28a;
+    opacity: .96;
+    letter-spacing: .5px;
+    font-weight: 600;
+  }
+  .status-hint:empty { min-height: 8px; }
+  .status-hint.paused { color: #ff9d6c; font-weight: 800; }
+  .status-hint.teaching-hint { color: #a9ecff; font-weight: 800; }
+
+  @keyframes beatTwice {
+    0%   { transform: scale(1); }
+    14%  { transform: scale(1.12); }
+    25%  { transform: scale(1); }
+    40%  { transform: scale(1.12); }
+    54%  { transform: scale(1); }
+    100% { transform: scale(1); }
+  }
+  @keyframes glowPulse {
+    0%,100% { filter: drop-shadow(0 0 6px rgba(255,220,120,.35)); }
+    14% { filter: drop-shadow(0 0 32px rgba(255,235,150,1)); }
+    25% { filter: drop-shadow(0 0 6px rgba(255,220,120,.35)); }
+    40% { filter: drop-shadow(0 0 32px rgba(255,235,150,1)); }
+    54% { filter: drop-shadow(0 0 6px rgba(255,220,120,.35)); }
+  }
+  .beat-now {
+    animation: beatTwice var(--beat-dur, .65s) ease-in-out 1, glowPulse var(--beat-dur, .65s) ease-in-out 1;
+  }
+  .zone-card.flash-now {
+    animation: beatTwice var(--beat-dur, .65s) ease-in-out 1;
+  }
+
+  footer {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    background: rgba(35,2,4,.56);
+    border: 1px solid rgba(255,214,102,.25);
+    border-radius: 14px;
+    padding: 7px 12px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  button.ctrl {
+    border: 1px solid rgba(255,214,102,.42);
+    background: linear-gradient(180deg, rgba(140,22,24,.9), rgba(88,9,12,.92));
+    color: #ffe7a8;
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: clamp(12px, 1.05vw, 15px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: .15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  button.ctrl:hover { background: linear-gradient(180deg, #b02b2b, #7a1115); color: #fff5c8; }
+  button.ctrl.primary { border-color: #ffe38e; background: linear-gradient(180deg, #c18a1e, #8b5a0b); color: #fff8dc; }
+  button.ctrl.active-mode { box-shadow: 0 0 0 2px #ffe38e inset, 0 0 14px rgba(255,214,102,.45); }
+  button.ctrl.teach-mode { border-color: #9fe8ff; color: #d7f7ff; background: linear-gradient(180deg, #1f5f72, #103b47); }
+  button.ctrl.teach-mode.active-mode { box-shadow: 0 0 0 2px #b8f1ff inset, 0 0 16px rgba(120,225,255,.55); }
+  button.ctrl.finale-mode { border-color: #ffe38e; color: #fff3c4; background: linear-gradient(180deg, #9c431e, #5e1f0c); }
+  button.ctrl.muted { opacity: .65; border-color: rgba(255,255,255,.25); color: #ddd; }
+  .hint {
+    font-size: clamp(11px, .98vw, 14px);
+    color: rgba(255,225,170,.72);
+    text-align: right;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  body.hide-controls footer { display: none; }
+
+  #finaleOverlay {
+    position: fixed; inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: center; justify-content: center;
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #finaleOverlay.show { display: flex; }
+  #fireworksCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .finale-lantern-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .rising-lantern {
+    position: absolute;
+    bottom: -140px;
+    width: var(--lw, 66px);
+    height: calc(var(--lw, 66px) * 1.25);
+    animation: riseUp var(--dur, 7.2s) cubic-bezier(.22,.68,.32,1) var(--delay, 0s) forwards;
+    filter: drop-shadow(0 0 18px rgba(255,190,70,.85));
+  }
+  .rising-lantern .rl-body {
+    position: absolute; left: 8%; right: 8%; top: 14%; bottom: 14%;
+    border-radius: 46% / 40%;
+    background: radial-gradient(circle at 38% 30%, #fff1b8, #ff9224 42%, #d9261c 78%);
+    border: 2px solid #ffd76a;
+    box-shadow: inset 0 0 12px rgba(255,248,210,.75);
+  }
+  .rising-lantern .rl-cap {
+    position: absolute; left: 26%; right: 26%; height: 7%;
+    background: #ffd76a; border-radius: 3px;
+  }
+  .rising-lantern .rl-cap.top { top: 8%; }
+  .rising-lantern .rl-cap.bot { bottom: 8%; }
+  .rising-lantern .rl-tassel {
+    position: absolute; left: 47%; bottom: -10%; width: 6%; height: 22%;
+    background: #ffd76a; border-radius: 2px;
+  }
+  .rising-lantern .rl-char {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--lw, 66px) * .42);
+    font-weight: 900; color: #fff6d2;
+    text-shadow: 0 0 8px rgba(140,0,0,.8);
+  }
+  @keyframes riseUp {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(-3deg) scale(.85);
+      opacity: 0;
+    }
+    10% { opacity: 1; }
+    50% {
+      transform: translate3d(var(--sway, 30px), -58vh, 0) rotate(4deg) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(calc(var(--sway, 30px) * -1), -120vh, 0) rotate(-2deg) scale(.92);
+      opacity: .15;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .zone-row { flex-wrap: wrap; }
+    .zone-card { flex: 1 1 42%; max-width: none; }
+    .hint { display: none; }
+  }
+  @media (max-width: 900px) {
+    .main-command { min-width: 92vw; flex-direction: column; gap: 8px; }
+    .main-text { align-items: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="titles">
+      <h1>福气三重奏 · 全场节奏局</h1>
+      <p>拍手 · 拍腿 · 烟花手 ｜ Lucky Trio · Clap ×2 / Pat Legs ×2 / Wave Hands ×2</p>
+    </div>
+    <div class="lantern-panel">
+      <div class="label">福灯进度<br>Lanterns<br><span id="lanternCount">0 / 3</span></div>
+      <div class="lanterns" id="lanterns"></div>
+    </div>
+  </header>
+
+  <div class="round-bar">
+    <span class="round-name" id="roundName">第一轮 · 慢速点名 | Round 1 · Slow Call-Out</span>
+    <div class="round-right">
+      <span class="attempt-info" id="attemptInfo">第 1 次尝试 / Attempt 1 of 3</span>
+      <div class="step-dots" id="stepDots"></div>
+    </div>
+  </div>
+
+  <main>
+    <div class="stage" id="stage">
+      <div class="main-command" id="mainCommand"></div>
+      <div class="zone-row" id="zoneRow"></div>
+      <div class="status-hint" id="statusHint"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="controls">
+      <button class="ctrl primary" id="btnStart">开始 / 暂停 (Space)</button>
+      <button class="ctrl" id="btnRetry">重来本轮 (R)</button>
+      <button class="ctrl" id="btnRound1">第一轮·慢速 (1)</button>
+      <button class="ctrl" id="btnRound2">第二轮·变速 (2)</button>
+      <button class="ctrl" id="btnRound3">第三轮·盲盒 (3)</button>
+      <button class="ctrl teach-mode" id="btnTeach">教学轮 (T)</button>
+      <button class="ctrl" id="btnRedraw">重抽盲盒 (B)</button>
+      <button class="ctrl" id="btnLight">点亮福灯 (L)</button>
+      <button class="ctrl" id="btnResetLights">清空福灯</button>
+      <button class="ctrl finale-mode" id="btnFinale">通关烟花 (P)</button>
+      <button class="ctrl" id="btnSound">音效：开 (M)</button>
+      <button class="ctrl" id="btnFull">全屏 (F)</button>
+    </div>
+    <div class="hint">
+      Space 开始/暂停 ｜ R 重来 ｜ 1/2/3 切轮次 ｜ T 教学 ｜ B 重抽盲盒 ｜ L 点灯 ｜ P 通关烟花 ｜ M 音效<br>
+      教学轮点击 A/B/C/ALL 卡片示范 ｜ 烟花层点击任意处或 Esc 关闭 ｜ H 隐藏控制条
+    </div>
+  </footer>
+</div>
+
+<div id="finaleOverlay">
+  <canvas id="fireworksCanvas"></canvas>
+  <div class="finale-lantern-layer" id="finaleLanternLayer"></div>
+</div>
+
+<script>
+/* ============ 图标与区域数据 ============ */
+const ZONE_SVGS = {
+  A: `
+    <svg viewBox="0 0 140 140" aria-hidden="true">
+      <g transform="translate(49,84) rotate(-18)">
+        <rect x="-16" y="-24" width="30" height="44" rx="13" fill="currentColor"/>
+        <rect x="-16" y="-49" width="7.5" height="29" rx="3.8" fill="currentColor"/>
+        <rect x="-7" y="-53" width="7.5" height="33" rx="3.8" fill="currentColor"/>
+        <rect x="2" y="-51" width="7.5" height="31" rx="3.8" fill="currentColor"/>
+        <rect x="10" y="-43" width="7" height="24" rx="3.5" fill="currentColor"/>
+        <rect x="11" y="-5" width="19" height="10" rx="5" fill="currentColor" transform="rotate(28 11 0)"/>
+      </g>
+      <g transform="translate(91,84) rotate(18)">
+        <rect x="-14" y="-24" width="30" height="44" rx="13" fill="currentColor"/>
+        <rect x="8.5" y="-49" width="7.5" height="29" rx="3.8" fill="currentColor"/>
+        <rect x="-0.5" y="-53" width="7.5" height="33" rx="3.8" fill="currentColor"/>
+        <rect x="-9.5" y="-51" width="7.5" height="31" rx="3.8" fill="currentColor"/>
+        <rect x="-17" y="-43" width="7" height="24" rx="3.5" fill="currentColor"/>
+        <rect x="-30" y="-5" width="19" height="10" rx="5" fill="currentColor" transform="rotate(-28 -11 0)"/>
+      </g>
+      <path d="M70 32 L70 10 M52 36 L42 18 M88 36 L98 18" stroke="#FFF8D6" stroke-width="6" stroke-linecap="round"/>
+    </svg>`,
+  B: `
+    <svg viewBox="0 0 140 140" aria-hidden="true">
+      <path d="M48 86 L18 102 C12 105 10 112 14 117 L25 120 C39 111 57 98 68 91 Z" fill="currentColor" opacity=".72"/>
+      <path d="M92 86 L122 102 C128 105 130 112 126 117 L115 120 C101 111 83 98 72 91 Z" fill="currentColor" opacity=".72"/>
+      <g transform="translate(47,57) rotate(18)">
+        <rect x="-14" y="-15" width="28" height="32" rx="10" fill="currentColor"/>
+        <rect x="-14" y="-22" width="28" height="12" rx="6" fill="currentColor"/>
+      </g>
+      <g transform="translate(93,57) rotate(-18)">
+        <rect x="-14" y="-15" width="28" height="32" rx="10" fill="currentColor"/>
+        <rect x="-14" y="-22" width="28" height="12" rx="6" fill="currentColor"/>
+      </g>
+      <path d="M38 78 L26 85 M102 78 L114 85 M49 31 L40 15 M91 31 L100 15 M70 25 L70 9" stroke="#FFF8D6" stroke-width="5.5" stroke-linecap="round"/>
+    </svg>`,
+  C: `
+    <svg viewBox="0 0 140 140" aria-hidden="true">
+      <g stroke="#FFF2B2" stroke-width="5.5" stroke-linecap="round">
+        <line x1="70" y1="31" x2="70" y2="8"/>
+        <line x1="51" y1="34" x2="36" y2="17"/>
+        <line x1="89" y1="34" x2="104" y2="17"/>
+        <line x1="39" y1="47" x2="18" y2="42"/>
+        <line x1="101" y1="47" x2="122" y2="42"/>
+      </g>
+      <circle cx="70" cy="46" r="8.5" fill="#FFF2B2"/>
+      <g transform="translate(42,86) rotate(-24)">
+        <rect x="-11" y="-8" width="22" height="46" rx="11" fill="currentColor"/>
+        <circle cx="0" cy="-15" r="14" fill="currentColor"/>
+        <rect x="-14" y="-37" width="7" height="16" rx="3.5" fill="currentColor"/>
+        <rect x="-4" y="-41" width="7" height="18" rx="3.5" fill="currentColor"/>
+        <rect x="6" y="-39" width="7" height="17" rx="3.5" fill="currentColor"/>
+      </g>
+      <g transform="translate(98,86) rotate(24)">
+        <rect x="-11" y="-8" width="22" height="46" rx="11" fill="currentColor"/>
+        <circle cx="0" cy="-15" r="14" fill="currentColor"/>
+        <rect x="-14" y="-37" width="7" height="16" rx="3.5" fill="currentColor"/>
+        <rect x="-3" y="-41" width="7" height="18" rx="3.5" fill="currentColor"/>
+        <rect x="7" y="-39" width="7" height="17" rx="3.5" fill="currentColor"/>
+      </g>
+      <path d="M20 70 Q10 82 19 95 M120 70 Q130 82 121 95" fill="none" stroke="#FFF8D6" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+  ALL: `
+    <svg viewBox="0 0 140 140" aria-hidden="true">
+      <circle cx="70" cy="70" r="57" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="14 9"/>
+      <text x="70" y="83" text-anchor="middle" font-size="46" font-weight="900"
+            font-family="Arial, Helvetica, sans-serif" fill="currentColor">ALL</text>
+    </svg>`
+};
+
+const ZONES = {
+  A: {
+    code: 'A', zoneLabel: 'A区', zoneEn: 'ZONE A',
+    action: '拍手两下', actionEn: 'CLAP ×2',
+    cardName: 'A区 · 拍手', cardEn: 'ZONE A · CLAP ×2',
+    color: '#FFD166', glow: 'rgba(255,209,102,.62)',
+    parts: ['A']
+  },
+  B: {
+    code: 'B', zoneLabel: 'B区', zoneEn: 'ZONE B',
+    action: '拍腿两下', actionEn: 'PAT LEGS ×2',
+    cardName: 'B区 · 拍腿', cardEn: 'ZONE B · PAT LEGS ×2',
+    color: '#FF9F5A', glow: 'rgba(255,159,90,.62)',
+    parts: ['B']
+  },
+  C: {
+    code: 'C', zoneLabel: 'C区', zoneEn: 'ZONE C',
+    action: '挥手两下', actionEn: 'WAVE HANDS ×2',
+    cardName: 'C区 · 烟花手', cardEn: 'ZONE C · WAVE HANDS ×2',
+    color: '#6FE3F2', glow: 'rgba(111,227,242,.58)',
+    parts: ['C']
+  },
+  ALL: {
+    code: 'ALL', zoneLabel: 'ALL', zoneEn: 'ALL ZONES',
+    action: '三区同时做', actionEn: 'ALL TOGETHER ×2',
+    cardName: 'ALL · 三区齐动', cardEn: 'ALL · ALL TOGETHER ×2',
+    color: '#FFF1B8', glow: 'rgba(255,241,184,.72)',
+    parts: ['A','B','C']
+  },
+  AB: {
+    code: 'AB', zoneLabel: 'A+B区', zoneEn: 'ZONE A+B',
+    action: '拍手 + 拍腿', actionEn: 'CLAP + PAT LEGS ×2',
+    cardName: 'AB · 拍手+拍腿', cardEn: 'A+B · CLAP + PAT',
+    color: '#FFD166', glow: 'rgba(255,209,102,.62)',
+    parts: ['A','B']
+  },
+  BC: {
+    code: 'BC', zoneLabel: 'B+C区', zoneEn: 'ZONE B+C',
+    action: '拍腿 + 挥手', actionEn: 'PAT LEGS + WAVE ×2',
+    cardName: 'BC · 拍腿+挥手', cardEn: 'B+C · PAT + WAVE',
+    color: '#FF9F5A', glow: 'rgba(255,159,90,.62)',
+    parts: ['B','C']
+  },
+  AC: {
+    code: 'AC', zoneLabel: 'A+C区', zoneEn: 'ZONE A+C',
+    action: '拍手 + 挥手', actionEn: 'CLAP + WAVE ×2',
+    cardName: 'AC · 拍手+挥手', cardEn: 'A+C · CLAP + WAVE',
+    color: '#6FE3F2', glow: 'rgba(111,227,242,.58)',
+    parts: ['A','C']
+  }
+};
+
+const CARD_CODES = ['A','B','C','ALL'];
+
+/* ============ 三轮配置：15 / 25 / 30 拍，均以 ALL 结尾 ============ */
+function buildTimes(start, end, count) {
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const r = count === 1 ? 0 : i / (count - 1);
+    arr.push(Math.round(start + (end - start) * r));
+  }
+  return arr;
+}
+
+function generateBlindSequence(len = 30) {
+  const poolBase = ['A','B','C','ALL','AB','BC','AC'];
+  for (let attempt = 0; attempt < 1500; attempt++) {
+    const seq = [];
+    let prev = null;
+
+    // 生成前 len - 1 拍
+    for (let i = 0; i < len - 1; i++) {
+      const counts = { A:0, B:0, C:0, ALL:0, AB:0, BC:0, AC:0 };
+      seq.forEach(x => counts[x]++);
+      let pool = [...poolBase];
+
+      if (counts.ALL >= 3) pool = pool.filter(x => x !== 'ALL'); // 给结尾 ALL 留位置
+      const combos = counts.AB + counts.BC + counts.AC;
+      if (combos >= 12) pool = pool.filter(x => !['AB','BC','AC'].includes(x));
+      if (prev === 'ALL') pool = pool.filter(x => x !== 'ALL');
+      pool = pool.filter(x => x !== prev);
+      if (!pool.length) pool = ['A','B','C'];
+
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      seq.push(pick);
+      prev = pick;
+    }
+
+    // 倒数第二拍不要是 ALL，结尾强制 ALL
+    if (seq[seq.length - 1] === 'ALL') {
+      seq[seq.length - 1] = ['A','B','C'][Math.floor(Math.random() * 3)];
+    }
+    seq.push('ALL');
+
+    const counts = { A:0, B:0, C:0, ALL:0, AB:0, BC:0, AC:0 };
+    seq.forEach(x => counts[x]++);
+    const comboCount = counts.AB + counts.BC + counts.AC;
+    if (
+      counts.A >= 3 && counts.B >= 3 && counts.C >= 3 &&
+      counts.ALL >= 3 && counts.ALL <= 4 &&
+      counts.AB >= 2 && counts.BC >= 2 && counts.AC >= 2 &&
+      comboCount >= 9 && comboCount <= 12
+    ) {
+      return seq;
+    }
+  }
+  // 兜底 30 拍，以 ALL 结尾
+  return [
+    'C','A','AB','B','ALL','BC','A','C','AC','B',
+    'ALL','AB','C','BC','A','AC','B','ALL','BC','C',
+    'AB','A','AC','B','ALL','C','BC','A','AB','ALL'
+  ];
+}
+
+const ROUNDS = [
+  {
+    name: '第一轮 · 慢速点名 | Round 1 · Slow Call-Out',
+    makeSteps: () => {
+      // 15 拍，以 ALL 结尾
+      const seq = [
+        'A','B','C','ALL',
+        'A','B','C','ALL',
+        'B','C','A','ALL',
+        'A','B','ALL'
+      ];
+      const times = buildTimes(1650, 1450, seq.length);
+      return seq.map((code, i) => ({ code, ms: times[i] }));
+    }
+  },
+  {
+    name: '第二轮 · 变速接力 | Round 2 · Speed Relay',
+    makeSteps: () => {
+      // 25 拍，逐渐加快，以 ALL 结尾
+      const seq = [
+        'B','C','A','ALL','B',
+        'C','A','B','C','ALL',
+        'A','B','C','ALL','C',
+        'A','B','ALL','B','C',
+        'A','C','B','A','ALL'
+      ];
+      const times = buildTimes(1350, 620, seq.length);
+      return seq.map((code, i) => ({ code, ms: times[i] }));
+    }
+  },
+  {
+    name: '第三轮 · 盲盒指挥 | Round 3 · Blind-Box Command',
+    makeSteps: () => {
+      // 30 拍，含 AB / BC / AC，更快，以 ALL 结尾
+      const seq = generateBlindSequence(30);
+      const times = buildTimes(1080, 560, seq.length);
+      return seq.map((code, i) => ({ code, ms: times[i] }));
+    }
+  }
+];
+
+/* ============ 状态 ============ */
+let currentRound = 0;
+let steps = [];
+let stepIndex = 0;
+let attempt = 1;
+let phase = 'idle';
+let timerId = null;
+let phaseDurMs = 0;
+let lanternStates = [false, false, false];
+let finaleAutoShown = false;
+let finaleActive = false;
+let finaleAutoTimer = null;
+let fireworkRaf = null;
+
+/* ============ 音频引擎 ============ */
+let audioCtx = null;
+let masterGain = null;
+let noiseBuffer = null;
+let soundEnabled = true;
+
+function initAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.85;
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 20;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.2;
+
+    masterGain.connect(comp);
+    comp.connect(audioCtx.destination);
+
+    const len = Math.floor(audioCtx.sampleRate * 1.0);
+    noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(ctx, freq, startTime, dur, type = 'sine', gainVal = 0.25, endFreq = null) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + dur);
+  g.gain.setValueAtTime(0.0001, startTime);
+  g.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+  osc.connect(g);
+  g.connect(masterGain);
+  osc.start(startTime);
+  osc.stop(startTime + dur + 0.02);
+}
+
+function playNoise(ctx, startTime, dur, filterType, freq, q, gainVal) {
+  if (!noiseBuffer) return;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const flt = ctx.createBiquadFilter();
+  flt.type = filterType;
+  flt.frequency.setValueAtTime(freq, startTime);
+  flt.Q.setValueAtTime(q, startTime);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, startTime);
+  g.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+  src.connect(flt);
+  flt.connect(g);
+  g.connect(masterGain);
+  src.start(startTime);
+  src.stop(startTime + dur + 0.02);
+}
+
+function soundClap(ctx, t) {
+  playNoise(ctx, t, 0.11, 'bandpass', 1650, 1.1, 0.8);
+  playNoise(ctx, t + 0.015, 0.08, 'highpass', 2400, 0.8, 0.35);
+}
+function soundPat(ctx, t) {
+  playTone(ctx, 150, t, 0.13, 'sine', 0.75, 62);
+  playNoise(ctx, t, 0.1, 'lowpass', 420, 0.8, 0.55);
+}
+function soundWave(ctx, t) {
+  playNoise(ctx, t, 0.16, 'bandpass', 1200, 1.2, 0.42);
+  if (noiseBuffer) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.Q.value = 1.4;
+    flt.frequency.setValueAtTime(900, t);
+    flt.frequency.exponentialRampToValueAtTime(2900, t + 0.16);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.34, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    src.connect(flt); flt.connect(g); g.connect(masterGain);
+    src.start(t); src.stop(t + 0.2);
+  }
+  playTone(ctx, 1046.5, t, 0.16, 'triangle', 0.25, 1568);
+  playTone(ctx, 2093, t + 0.04, 0.12, 'sine', 0.15);
+}
+function soundAll(ctx, t) {
+  soundClap(ctx, t);
+  soundPat(ctx, t);
+  soundWave(ctx, t);
+  playTone(ctx, 523.25, t, 0.18, 'triangle', 0.18);
+  playTone(ctx, 659.25, t + 0.03, 0.18, 'triangle', 0.16);
+  playTone(ctx, 783.99, t + 0.06, 0.22, 'triangle', 0.18);
+}
+function soundByCode(ctx, code, t) {
+  if (code === 'A') soundClap(ctx, t);
+  else if (code === 'B') soundPat(ctx, t);
+  else if (code === 'C') soundWave(ctx, t);
+  else if (code === 'ALL') soundAll(ctx, t);
+  else if (code === 'AB' || code === 'BC' || code === 'AC') {
+    const z = ZONES[code];
+    z.parts.forEach(p => {
+      if (p === 'A') soundClap(ctx, t);
+      if (p === 'B') soundPat(ctx, t);
+      if (p === 'C') soundWave(ctx, t);
+    });
+  }
+}
+
+function playActionSound(code, beatDur) {
+  const ctx = initAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + 0.012;
+  const gap = Math.max(0.19, Math.min(beatDur * 0.30, 0.38));
+  soundByCode(ctx, code, now);
+  soundByCode(ctx, code, now + gap);
+}
+
+function playRoundComplete() {
+  const ctx = initAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.02;
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    playTone(ctx, f, t + i * 0.09, 0.24, 'triangle', 0.24);
+  });
+}
+
+function playLanternLit() {
+  const ctx = initAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+  playTone(ctx, 880, t, 0.18, 'sine', 0.22);
+  playTone(ctx, 1318.5, t + 0.06, 0.24, 'sine', 0.18);
+}
+
+function playFinaleFanfare() {
+  const ctx = initAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.03;
+  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568];
+  notes.forEach((f, i) => {
+    playTone(ctx, f, t + i * 0.11, 0.42, 'triangle', 0.26);
+  });
+  [0.05, 0.55, 1.05, 1.65].forEach((d, idx) => {
+    const st = t + d;
+    playNoise(ctx, st, 0.22, 'lowpass', 650 - idx * 60, 0.8, 0.45);
+    playTone(ctx, 180 - idx * 15, st, 0.18, 'sine', 0.4, 55);
+  });
+}
+
+/* ============ DOM ============ */
+const elRoundName = document.getElementById('roundName');
+const elAttemptInfo = document.getElementById('attemptInfo');
+const elStepDots = document.getElementById('stepDots');
+const elMainCommand = document.getElementById('mainCommand');
+const elZoneRow = document.getElementById('zoneRow');
+const elStatusHint = document.getElementById('statusHint');
+const elLanterns = document.getElementById('lanterns');
+const elLanternCount = document.getElementById('lanternCount');
+const btnSound = document.getElementById('btnSound');
+const finaleOverlay = document.getElementById('finaleOverlay');
+const fireworksCanvas = document.getElementById('fireworksCanvas');
+const finaleLanternLayer = document.getElementById('finaleLanternLayer');
+
+/* ============ 初始化卡片与福灯 ============ */
+function initZoneCards() {
+  elZoneRow.innerHTML = '';
+  CARD_CODES.forEach(code => {
+    const z = ZONES[code];
+    const card = document.createElement('div');
+    card.className = 'zone-card';
+    card.dataset.zone = code;
+    card.style.setProperty('--zone-color', z.color);
+    card.style.setProperty('--zone-glow', z.glow);
+    card.innerHTML = `
+      <div class="z-icon" style="color:${z.color}">${ZONE_SVGS[code]}</div>
+      <div>
+        <div class="z-name">${z.cardName}</div>
+        <div class="z-action-en">${z.cardEn}</div>
+      </div>`;
+    card.addEventListener('click', () => {
+      if (phase === 'teaching') demoTeachingZone(code);
+    });
+    elZoneRow.appendChild(card);
+  });
+}
+
+function initLanterns() {
+  elLanterns.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const b = document.createElement('button');
+    b.className = 'lantern';
+    b.dataset.index = i;
+    b.title = `点击开关第 ${i + 1} 盏福灯 / Toggle Lantern ${i + 1}`;
+    b.innerHTML = `
+      <span class="body"></span>
+      <span class="cap"></span>
+      <span class="cap-bottom"></span>
+      <span class="tassel"></span>
+      <span class="char">福</span>`;
+    b.addEventListener('click', () => {
+      lanternStates[i] = !lanternStates[i];
+      if (lanternStates[i]) playLanternLit();
+      renderLanterns(true);
+    });
+    elLanterns.appendChild(b);
+  }
+  renderLanterns(false);
+}
+
+function renderLanterns(checkFinale = false) {
+  const litCount = lanternStates.filter(Boolean).length;
+  elLanternCount.textContent = `${litCount} / 3`;
+  [...elLanterns.children].forEach((el, i) => {
+    el.classList.toggle('lit', lanternStates[i]);
+  });
+
+  if (litCount < 3) {
+    finaleAutoShown = false;
+  }
+  if (checkFinale && litCount === 3 && !finaleAutoShown) {
+    finaleAutoShown = true;
+    setTimeout(() => triggerFinale(), 260);
+  }
+}
+
+/* ============ 轮次信息 ============ */
+function renderRoundInfo() {
+  const r = ROUNDS[currentRound];
+  elRoundName.textContent = r.name;
+
+  if (phase === 'teaching') {
+    elAttemptInfo.textContent = '教学轮 / Teaching Mode';
+    elAttemptInfo.classList.remove('warn');
+    elAttemptInfo.classList.add('teaching-tag');
+    elStepDots.innerHTML = '';
+  } else {
+    elAttemptInfo.classList.remove('teaching-tag');
+    if (attempt <= 3) {
+      elAttemptInfo.textContent = `第 ${attempt} 次尝试 / Attempt ${attempt} of 3`;
+      elAttemptInfo.classList.toggle('warn', attempt === 3);
+    } else {
+      elAttemptInfo.textContent = `已尝试 ${attempt} 次 / Attempts: ${attempt}`;
+      elAttemptInfo.classList.add('warn');
+    }
+
+    elStepDots.innerHTML = '';
+    steps.forEach((_, idx) => {
+      const d = document.createElement('span');
+      d.className = 'dot';
+      if (idx < stepIndex || phase === 'finished') d.classList.add('done');
+      if (idx === stepIndex && (phase === 'running' || phase === 'paused')) d.classList.add('current');
+      elStepDots.appendChild(d);
+    });
+  }
+
+  ['btnRound1', 'btnRound2', 'btnRound3'].forEach((id, idx) => {
+    document.getElementById(id).classList.toggle('active-mode', !(phase === 'teaching') && idx === currentRound);
+  });
+  document.getElementById('btnTeach').classList.toggle('active-mode', phase === 'teaching');
+  document.body.classList.toggle('teaching-mode', phase === 'teaching');
+}
+
+/* ============ 待机画面 ============ */
+function resetStage() {
+  stopTimer();
+  phase = 'idle';
+  stepIndex = 0;
+  elMainCommand.classList.remove('all-active', 'beat-now');
+
+  elMainCommand.innerHTML = `
+    <div class="idle-box">
+      <div class="idle-icons">
+        <div class="idle-item">
+          <div class="mini" style="color:${ZONES.A.color}">${ZONE_SVGS.A}</div>
+          <div class="mini-label">A区 · 拍手</div>
+          <div class="mini-sub">Zone A · Clap ×2</div>
+        </div>
+        <div class="idle-item">
+          <div class="mini" style="color:${ZONES.B.color}">${ZONE_SVGS.B}</div>
+          <div class="mini-label">B区 · 拍腿</div>
+          <div class="mini-sub">Zone B · Pat Legs ×2</div>
+        </div>
+        <div class="idle-item">
+          <div class="mini" style="color:${ZONES.C.color}">${ZONE_SVGS.C}</div>
+          <div class="mini-label">C区 · 烟花手</div>
+          <div class="mini-sub">Zone C · Wave Hands ×2</div>
+        </div>
+      </div>
+      <div class="big">准备开始</div>
+      <div class="big-en">GET READY</div>
+    </div>`;
+
+  document.querySelectorAll('.zone-card').forEach(c => c.classList.remove('active', 'flash-now'));
+  elStatusHint.textContent = '';
+  elStatusHint.classList.remove('paused', 'teaching-hint');
+  renderRoundInfo();
+}
+
+function prepareRound(roundIdx, keepAttempt = false) {
+  stopTimer();
+  currentRound = roundIdx;
+  if (!keepAttempt) attempt = 1;
+  steps = ROUNDS[currentRound].makeSteps();
+  resetStage();
+}
+
+/* ============ 教学轮 ============ */
+function enterTeachingMode() {
+  initAudio();
+  stopTimer();
+  phase = 'teaching';
+  stepIndex = 0;
+  elMainCommand.classList.remove('all-active', 'beat-now');
+  elMainCommand.innerHTML = `
+    <div class="idle-box">
+      <div class="big" style="color:#b8f1ff;">教学轮</div>
+      <div class="big-en">TEACHING ROUND</div>
+    </div>`;
+  document.querySelectorAll('.zone-card').forEach(c => c.classList.remove('active', 'flash-now'));
+  elStatusHint.textContent = '点击下方 A / B / C / ALL 卡片示范 / Click cards below to demo';
+  elStatusHint.classList.remove('paused');
+  elStatusHint.classList.add('teaching-hint');
+  renderRoundInfo();
+}
+
+function toggleTeachingMode() {
+  if (phase === 'teaching') {
+    prepareRound(currentRound, false);
+  } else {
+    enterTeachingMode();
+  }
+}
+
+function demoTeachingZone(code) {
+  if (phase !== 'teaching') return;
+  const z = ZONES[code];
+  phaseDurMs = 1600;
+  const beatDur = 0.72;
+  document.documentElement.style.setProperty('--beat-dur', beatDur + 's');
+  highlightZone(code, true, beatDur);
+  elStatusHint.textContent = `教学示范 / Demo: ${z.zoneLabel} · ${z.action} / ${z.actionEn}`;
+  elStatusHint.classList.remove('paused');
+  elStatusHint.classList.add('teaching-hint');
+  renderRoundInfo();
+}
+
+/* ============ 播放控制 ============ */
+function stopTimer() {
+  if (timerId) {
+    clearTimeout(timerId);
+    timerId = null;
+  }
+}
+
+function startNextStep() {
+  if (stepIndex >= steps.length) {
+    finishRound();
+    return;
+  }
+
+  phase = 'running';
+  const step = steps[stepIndex];
+  phaseDurMs = step.ms;
+
+  const beatDur = Math.min(Math.max(phaseDurMs * 0.00075, 0.38), 0.95);
+  document.documentElement.style.setProperty('--beat-dur', beatDur + 's');
+
+  highlightZone(step.code, true, beatDur);
+  const z = ZONES[step.code];
+  elStatusHint.textContent = `第 ${stepIndex + 1} / ${steps.length} 拍 · ${z.zoneLabel} ${z.action} / ${z.actionEn}`;
+  elStatusHint.classList.remove('paused', 'teaching-hint');
+  renderRoundInfo();
+
+  timerId = setTimeout(() => {
+    stepIndex++;
+    startNextStep();
+  }, phaseDurMs);
+}
+
+function zoneMainIconHtml(code) {
+  if (code === 'AB') {
+    return `
+      <div class="main-icon-wrap combo-wrap">
+        <div class="combo-icon" style="color:${ZONES.A.color}">${ZONE_SVGS.A}</div>
+        <div class="combo-plus">+</div>
+        <div class="combo-icon" style="color:${ZONES.B.color}">${ZONE_SVGS.B}</div>
+      </div>`;
+  }
+  if (code === 'BC') {
+    return `
+      <div class="main-icon-wrap combo-wrap">
+        <div class="combo-icon" style="color:${ZONES.B.color}">${ZONE_SVGS.B}</div>
+        <div class="combo-plus">+</div>
+        <div class="combo-icon" style="color:${ZONES.C.color}">${ZONE_SVGS.C}</div>
+      </div>`;
+  }
+  if (code === 'AC') {
+    return `
+      <div class="main-icon-wrap combo-wrap">
+        <div class="combo-icon" style="color:${ZONES.A.color}">${ZONE_SVGS.A}</div>
+        <div class="combo-plus">+</div>
+        <div class="combo-icon" style="color:${ZONES.C.color}">${ZONE_SVGS.C}</div>
+      </div>`;
+  }
+  return `<div class="main-icon-wrap" style="color:${ZONES[code].color}">${ZONE_SVGS[code]}</div>`;
+}
+
+function highlightZone(code, withBeat, beatDur = 0.7) {
+  const z = ZONES[code];
+  const isAll = code === 'ALL';
+
+  elMainCommand.classList.toggle('all-active', isAll);
+
+  elMainCommand.innerHTML = `
+    ${zoneMainIconHtml(code)}
+    <div class="main-text">
+      <div class="main-zone">
+        <span>${z.zoneLabel}</span>
+        <span class="zone-en">${z.zoneEn}</span>
+      </div>
+      <div class="main-action" style="color:${z.color}">${z.action}</div>
+      <div class="main-action-en">${z.actionEn}</div>
+    </div>`;
+
+  const activeSet = isAll ? new Set(['A','B','C','ALL']) : new Set(z.parts);
+
+  document.querySelectorAll('.zone-card').forEach(card => {
+    const dz = card.dataset.zone;
+    const active = activeSet.has(dz);
+    card.classList.remove('active', 'flash-now');
+    if (active) {
+      void card.offsetWidth;
+      card.classList.add('active');
+      if (withBeat) card.classList.add('flash-now');
+    }
+  });
+
+  if (withBeat) {
+    elMainCommand.classList.remove('beat-now');
+    void elMainCommand.offsetWidth;
+    elMainCommand.classList.add('beat-now');
+    playActionSound(code, beatDur);
+  }
+}
+
+function finishRound() {
+  stopTimer();
+  phase = 'finished';
+  document.querySelectorAll('.zone-card').forEach(c => c.classList.remove('active', 'flash-now'));
+
+  elMainCommand.classList.remove('all-active', 'beat-now');
+  elMainCommand.innerHTML = `
+    <div class="idle-box">
+      <div class="big" style="color:#ffe08e;">本轮完成！</div>
+      <div class="big-en">ROUND COMPLETE!</div>
+    </div>`;
+  elStatusHint.textContent = '';
+  elStatusHint.classList.remove('paused', 'teaching-hint');
+  playRoundComplete();
+  renderRoundInfo();
+}
+
+function beginOrPause() {
+  initAudio();
+  if (phase === 'teaching') return;
+
+  if (phase === 'idle' || phase === 'finished') {
+    stepIndex = 0;
+    startNextStep();
+    return;
+  }
+
+  if (phase === 'running') {
+    stopTimer();
+    phase = 'paused';
+    elStatusHint.textContent = '已暂停 / PAUSED · 按 Space 继续 / Resume · R 重来 / Retry';
+    elStatusHint.classList.add('paused');
+    elStatusHint.classList.remove('teaching-hint');
+    renderRoundInfo();
+    return;
+  }
+
+  if (phase === 'paused') {
+    startNextStep();
+  }
+}
+
+function retryRound(autoStart = true) {
+  initAudio();
+  stopTimer();
+  if (phase !== 'teaching') attempt++;
+  steps = ROUNDS[currentRound].makeSteps();
+  stepIndex = 0;
+  phase = 'idle';
+
+  elMainCommand.classList.remove('all-active', 'beat-now');
+  renderRoundInfo();
+
+  if (autoStart) startNextStep();
+  else resetStage();
+}
+
+function switchRound(idx) {
+  prepareRound(idx, false);
+}
+
+function lightNextLantern() {
+  const next = lanternStates.findIndex(x => !x);
+  if (next !== -1) {
+    lanternStates[next] = true;
+    playLanternLit();
+    renderLanterns(true);
+  }
+}
+
+function redrawBlind() {
+  if (currentRound !== 2 || phase === 'teaching') {
+    prepareRound(2, false);
+    return;
+  }
+  stopTimer();
+  phase = 'idle';
+  steps = ROUNDS[2].makeSteps();
+  stepIndex = 0;
+  resetStage();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  btnSound.textContent = soundEnabled ? '音效：开 (M)' : '音效：关 (M)';
+  btnSound.classList.toggle('muted', !soundEnabled);
+  if (soundEnabled) initAudio();
+}
+
+/* ============ 通关动画：纯烟花 + 灯笼升空 ============ */
+let fwParticles = [];
+let fwTimer = null;
+
+function spawnFirework(x, y, colorPalette) {
+  const count = 52 + Math.floor(Math.random() * 30);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.8 + Math.random() * 5.8;
+    const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+    fwParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1.0,
+      decay: 0.011 + Math.random() * 0.012,
+      size: 1.8 + Math.random() * 2.4,
+      color
+    });
+  }
+}
+
+function startFireworks() {
+  const ctx = fireworksCanvas.getContext('2d');
+  const resize = () => {
+    fireworksCanvas.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+    fireworksCanvas.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+  };
+  resize();
+
+  const palettes = [
+    ['#FFD166', '#FF9F5A', '#FFF3C4', '#FF6B6B'],
+    ['#FF6B6B', '#FFD166', '#FFE9A8', '#FF9F5A'],
+    ['#6FE3F2', '#FFF1B8', '#FFD166', '#FFFFFF'],
+    ['#FF4D6D', '#FFD166', '#FFB347', '#FFF4D2']
+  ];
+
+  fwParticles = [];
+  const spawnRandom = () => {
+    const x = fireworksCanvas.width * (0.15 + Math.random() * 0.7);
+    const y = fireworksCanvas.height * (0.12 + Math.random() * 0.45);
+    const palette = palettes[Math.floor(Math.random() * palettes.length)];
+    spawnFirework(x, y, palette);
+    const actx = initAudio();
+    if (actx) {
+      const t = actx.currentTime + 0.01;
+      playNoise(actx, t, 0.2, 'lowpass', 500, 0.8, 0.3);
+    }
+  };
+
+  setTimeout(spawnRandom, 100);
+  setTimeout(spawnRandom, 380);
+  setTimeout(spawnRandom, 700);
+  fwTimer = setInterval(spawnRandom, 560);
+
+  const render = () => {
+    if (!finaleActive) return;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = fwParticles.length - 1; i >= 0; i--) {
+      const p = fwParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.035;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        fwParticles.splice(i, 1);
+        continue;
+      }
+
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    fireworkRaf = requestAnimationFrame(render);
+  };
+  render();
+}
+
+function spawnRisingLanterns() {
+  finaleLanternLayer.innerHTML = '';
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'rising-lantern';
+    const left = 4 + Math.random() * 92;
+    const lw = 46 + Math.random() * 58;
+    const dur = 5.6 + Math.random() * 3.2;
+    const delay = Math.random() * 2.8;
+    const sway = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 42);
+    el.style.left = `${left}%`;
+    el.style.setProperty('--lw', `${lw}px`);
+    el.style.setProperty('--dur', `${dur}s`);
+    el.style.setProperty('--delay', `${delay}s`);
+    el.style.setProperty('--sway', `${sway}px`);
+    el.innerHTML = `
+      <div class="rl-body"></div>
+      <div class="rl-cap top"></div>
+      <div class="rl-cap bot"></div>
+      <div class="rl-tassel"></div>
+      <div class="rl-char">福</div>`;
+    finaleLanternLayer.appendChild(el);
+  }
+}
+
+function triggerFinale() {
+  if (finaleActive) return;
+  finaleActive = true;
+  finaleOverlay.classList.add('show');
+  playFinaleFanfare();
+  startFireworks();
+  spawnRisingLanterns();
+
+  if (finaleAutoTimer) clearTimeout(finaleAutoTimer);
+  finaleAutoTimer = setTimeout(() => {
+    closeFinale();
+  }, 9000);
+}
+
+function closeFinale() {
+  finaleActive = false;
+  finaleOverlay.classList.remove('show');
+  if (finaleAutoTimer) {
+    clearTimeout(finaleAutoTimer);
+    finaleAutoTimer = null;
+  }
+  if (fwTimer) {
+    clearInterval(fwTimer);
+    fwTimer = null;
+  }
+  if (fireworkRaf) {
+    cancelAnimationFrame(fireworkRaf);
+    fireworkRaf = null;
+  }
+  fwParticles = [];
+  finaleLanternLayer.innerHTML = '';
+}
+
+finaleOverlay.addEventListener('click', closeFinale);
+
+/* ============ 事件绑定 ============ */
+function bindBtn(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (e) => {
+    fn();
+    e.currentTarget.blur();
+  });
+}
+
+bindBtn('btnStart', beginOrPause);
+bindBtn('btnRetry', () => retryRound(true));
+bindBtn('btnRound1', () => switchRound(0));
+bindBtn('btnRound2', () => switchRound(1));
+bindBtn('btnRound3', () => switchRound(2));
+bindBtn('btnTeach', toggleTeachingMode);
+bindBtn('btnRedraw', redrawBlind);
+bindBtn('btnLight', lightNextLantern);
+bindBtn('btnResetLights', () => {
+  lanternStates = [false, false, false];
+  finaleAutoShown = false;
+  renderLanterns(false);
+});
+bindBtn('btnFinale', triggerFinale);
+bindBtn('btnSound', toggleSound);
+bindBtn('btnFull', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen && document.exitFullscreen();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'escape' && finaleActive) {
+    closeFinale();
+    return;
+  }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    beginOrPause();
+    return;
+  }
+  if (k === 'r') { retryRound(true); return; }
+  if (k === '1') { switchRound(0); return; }
+  if (k === '2') { switchRound(1); return; }
+  if (k === '3') { switchRound(2); return; }
+  if (k === 't') { toggleTeachingMode(); return; }
+  if (k === 'b') { redrawBlind(); return; }
+  if (k === 'l') { lightNextLantern(); return; }
+  if (k === 'p') { triggerFinale(); return; }
+  if (k === 'm') { toggleSound(); return; }
+  if (k === 'h') { document.body.classList.toggle('hide-controls'); return; }
+  if (k === 'f') {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }
+});
+
+/* ============ 启动 ============ */
+initZoneCards();
+initLanterns();
+prepareRound(0, false);
+</script>
+</body>
+</html>
